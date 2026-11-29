@@ -1414,6 +1414,7 @@ kernel/net/netfilter/netfilter.ko
 kernel/net/netfilter/nfnetlink_queue.ko
 kernel/net/netfilter/nfnetlink_log.ko
 kernel/net/netfilter/nf_conntrack.ko
+kernel/net/netfilter/nf_conntrack_netlink.ko
 kernel/net/netfilter/nf_nat.ko
 kernel/net/netfilter/nf_tables.ko
 kernel/net/netfilter/nft_compat.ko

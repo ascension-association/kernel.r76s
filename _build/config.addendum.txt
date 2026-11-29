@@ -113,6 +113,9 @@ CONFIG_XFRM_USER=y
 # For nftables:
 CONFIG_NF_TABLES=y
 CONFIG_NF_CONNTRACK=y
+# ctnetlink: lets apps read the conntrack table and its byte counters
+# (FLTR's bandwidth metrics).
+CONFIG_NF_CT_NETLINK=y
 CONFIG_NF_NAT=y
 CONFIG_NFT_CT=y
 CONFIG_NFT_HASH=y
