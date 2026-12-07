@@ -1,0 +1,80 @@
+// Update policy: github.com/ascension-association/FLTR (default.json).
+// A pull request here only changes version pins: run _build/_build.sh on its
+// branch and commit vmlinuz, the device tree and u-boot-rockchip.bin.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['github>ascension-association/FLTR'],
+  customDatasources: {
+    'kernel-org': {
+      defaultRegistryUrlTemplate: 'https://www.kernel.org/releases.json',
+      format: 'json',
+      transformTemplates: [
+        '{"releases": [releases[moniker in ["stable", "longterm"]].{"version": version}]}',
+      ],
+    },
+  },
+  customManagers: [
+    {
+      // https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.6.tar.xz
+      customType: 'regex',
+      managerFilePatterns: ['/^_build/upstream-url\\.txt$/'],
+      matchStrings: ['v\\d+\\.x/linux-(?<currentValue>[\\d.]+)\\.tar\\.xz'],
+      autoReplaceStringTemplate: 'v{{{newMajor}}}.x/linux-{{{newValue}}}.tar.xz',
+      depNameTemplate: 'linux',
+      datasourceTemplate: 'custom.kernel-org',
+      versioningTemplate: 'regex:^(?<major>\\d+)\\.(?<minor>\\d+)(\\.(?<patch>\\d+))?$',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^_build/indocker\\.sh$/'],
+      matchStrings: ['TFA_VERSION=(?<currentValue>v[\\d.]+)'],
+      depNameTemplate: 'ARM-software/arm-trusted-firmware',
+      datasourceTemplate: 'github-tags',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/^_build/indocker\\.sh$/'],
+      matchStrings: ['UBOOT_VERSION=(?<currentValue>v\\d{4}\\.\\d{2})'],
+      depNameTemplate: 'u-boot/u-boot',
+      datasourceTemplate: 'github-tags',
+      versioningTemplate: 'regex:^v(?<major>\\d{4})\\.(?<minor>\\d{2})$',
+    },
+    {
+      // Only the commit is tracked: if the new commit renames the DDR or BL31
+      // blobs, update RKBIN_TPL/RKBIN_BL31 and their checksums by hand.
+      customType: 'regex',
+      managerFilePatterns: ['/^_build/indocker\\.sh$/'],
+      matchStrings: ['RKBIN_COMMIT=(?<currentDigest>[0-9a-f]{40})'],
+      depNameTemplate: 'rkbin',
+      packageNameTemplate: 'https://github.com/rockchip-linux/rkbin',
+      currentValueTemplate: 'master',
+      datasourceTemplate: 'git-refs',
+    },
+    {
+      // FIRMWARE_FILES checksums fail the build if a file changed: update them.
+      customType: 'regex',
+      managerFilePatterns: ['/^_build/indocker\\.sh$/'],
+      matchStrings: ['FIRMWARE_TAG=(?<currentValue>\\d{8})'],
+      depNameTemplate: 'kernel-firmware/linux-firmware',
+      datasourceTemplate: 'gitlab-tags',
+      versioningTemplate: 'regex:^(?<major>\\d{8})$',
+    },
+  ],
+  packageRules: [
+    {
+      // Stable patch releases are how the kernel ships security fixes.
+      description: 'Linux stable patch releases right away, as security fixes',
+      matchDepNames: ['linux'],
+      matchUpdateTypes: ['patch'],
+      groupName: 'Linux stable',
+      schedule: ['at any time'],
+      labels: ['security'],
+      prPriority: 10,
+    },
+    {
+      // go.mod here only names the module for gok.
+      matchManagers: ['gomod'],
+      enabled: false,
+    },
+  ],
+}
