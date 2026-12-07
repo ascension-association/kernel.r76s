@@ -101,7 +101,8 @@ fetch "https://raw.githubusercontent.com/rockchip-linux/rkbin/$RKBIN_COMMIT/$RKB
 case "$BL31_SOURCE" in
 tf-a)
   echo "== building trusted-firmware-a $TFA_VERSION"
-  git clone -q --depth=1 -b "$TFA_VERSION" https://github.com/ARM-software/arm-trusted-firmware.git tf-a
+  # --recurse-submodules: from v2.16.0, libfdt is a submodule (contrib/dtc).
+  git clone -q --depth=1 --recurse-submodules --shallow-submodules -b "$TFA_VERSION" https://github.com/ARM-software/arm-trusted-firmware.git tf-a
   make -C tf-a -j"$JOBS" PLAT=rk3576 bl31
   bl31=/usr/src/tf-a/build/rk3576/release/bl31/bl31.elf
   ;;
