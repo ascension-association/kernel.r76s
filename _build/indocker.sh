@@ -3,7 +3,7 @@
 # is mounted read-only at /usr/src/_build, results are written to /out.
 set -euo pipefail
 
-TFA_VERSION=v2.15.0
+TFA_VERSION=v2.16.0
 UBOOT_VERSION=v2026.10
 UBOOT_DEFCONFIG=nanopi-r76s-rk3576_defconfig
 RKBIN_COMMIT=3e288fe814e059dd06833495f845cab04ac20a5c
@@ -11,7 +11,7 @@ RKBIN_TPL=bin/rk35/rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.13.bin
 RKBIN_TPL_SHA256=f697151bdd09d31bf7a1e49d63796a6a200e81bf8f9a766c2e95c840e88fc0ce
 RKBIN_BL31=bin/rk35/rk3576_bl31_v1.25.elf
 RKBIN_BL31_SHA256=a709eb309746a46c192405fe95b725a668c20ee05b134478838a69e723bfafb2
-FIRMWARE_TAG=20261019
+FIRMWARE_TAG=20261124
 FIRMWARE_FILES=(
   "rtl_nic/rtl8125b-2.fw 529bf1c25c97ff52b401090d00ff89cc22351012336e5a0c9662728a3ee909ef"
 )
@@ -101,7 +101,8 @@ fetch "https://raw.githubusercontent.com/rockchip-linux/rkbin/$RKBIN_COMMIT/$RKB
 case "$BL31_SOURCE" in
 tf-a)
   echo "== building trusted-firmware-a $TFA_VERSION"
-  git clone -q --depth=1 -b "$TFA_VERSION" https://github.com/ARM-software/arm-trusted-firmware.git tf-a
+  # --recurse-submodules: from v2.16.0, libfdt is a submodule (contrib/dtc).
+  git clone -q --depth=1 --recurse-submodules --shallow-submodules -b "$TFA_VERSION" https://github.com/ARM-software/arm-trusted-firmware.git tf-a
   make -C tf-a -j"$JOBS" PLAT=rk3576 bl31
   bl31=/usr/src/tf-a/build/rk3576/release/bl31/bl31.elf
   ;;
