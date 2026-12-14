@@ -10,14 +10,14 @@ unless you want to update the kernel to a custom version.
 
 ## gokrazy kernel repository map
 
-| repository                         | source         | devices                       |
-|------------------------------------|----------------|-------------------------------|
-| [gokrazy/kernel.rpi]               | [Raspberry Pi] | Pi 3, Pi 4, Pi 5, Pi Zero 2 W |
-| [gokrazy/kernel]                   | [kernel.org]   | Pi 3, Pi 4, Pi Zero 2 W       |
-| [gokrazy/kernel.amd64]             | [kernel.org]   | PC x86_64, VMs                |
-| [gokrazy/kernel.arm64]             | [kernel.org]   | PC arm64, VMs                 |
-| [ascension-association/kernel.q6a] | [Qualcomm]     | Radxa Dragon Q6A              |
-| [ascension-association/kernel.r76s]| [kernel.org]   | FriendlyElec NanoPi R76S      |
+| repository                          | source         | devices                       |
+| ----------------------------------- | -------------- | ----------------------------- |
+| [gokrazy/kernel.rpi]                | [Raspberry Pi] | Pi 3, Pi 4, Pi 5, Pi Zero 2 W |
+| [gokrazy/kernel]                    | [kernel.org]   | Pi 3, Pi 4, Pi Zero 2 W       |
+| [gokrazy/kernel.amd64]              | [kernel.org]   | PC x86_64, VMs                |
+| [gokrazy/kernel.arm64]              | [kernel.org]   | PC arm64, VMs                 |
+| [ascension-association/kernel.q6a]  | [Qualcomm]     | Radxa Dragon Q6A              |
+| [ascension-association/kernel.r76s] | [kernel.org]   | FriendlyElec NanoPi R76S      |
 
 [Raspberry Pi]: https://github.com/raspberrypi/linux
 [kernel.org]: https://kernel.org/
@@ -31,12 +31,12 @@ unless you want to update the kernel to a custom version.
 
 ## Contents
 
-| file                       | description                                                       |
-|----------------------------|-------------------------------------------------------------------|
-| `vmlinuz`                  | mainline Linux (`_build/upstream-url.txt`), all drivers built in  |
-| `rk3576-nanopi-r76s.dtb`   | mainline device tree, copied to the boot partition                |
-| `u-boot-rockchip.bin`      | mainline U-Boot + TF-A BL31 + Rockchip DDR init blob (rkbin)      |
-| `lib/modules`              | module metadata (no loadable modules)                             |
+| file                     | description                                                      |
+| ------------------------ | ---------------------------------------------------------------- |
+| `vmlinuz`                | mainline Linux (`_build/upstream-url.txt`), all drivers built in |
+| `rk3576-nanopi-r76s.dtb` | mainline device tree, copied to the boot partition               |
+| `u-boot-rockchip.bin`    | mainline U-Boot + TF-A BL31 + Rockchip DDR init blob (rkbin)     |
+| `lib/modules`            | module metadata (no loadable modules)                            |
 
 Boot flow: the RK3576 boot ROM loads `u-boot-rockchip.bin` from sector 64 of
 the microSD card or eMMC. U-Boot then starts gokrazy’s systemd-boot
@@ -99,6 +99,7 @@ newgrp docker
 ```
 
 Clone the kernel git repository:
+
 ```
 git clone --depth=1 https://github.com/ascension-association/kernel.r76s
 cd kernel.r76s
@@ -109,6 +110,7 @@ config in `_build/config.addendum.txt`, or the U-Boot, TF-A, rkbin and
 linux-firmware versions at the top of `_build/indocker.sh`.
 
 And build a new kernel and U-Boot (takes about 10 minutes):
+
 ```
 (cd _build && ./_build.sh)
 ```
