@@ -1,3 +1,3 @@
 module github.com/ascension-association/kernel.r76s
 
-go 1.22.2
+go 1.27.5
